@@ -130,7 +130,7 @@ function EmailSignup() {
         setMessage(errorMessage);
       } else if (response.result === "success") {
         setStatus("success");
-        setMessage("Welcome! Please check your email to confirm your signup if requested.");
+        setMessage("Welcome! You have signed up for Only Salamanders blog emails!");
       } else {
         setStatus("error");
         setMessage(response.msg || "Mailchimp couldn't complete your signup. Please try again.");
