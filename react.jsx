@@ -1,4 +1,4 @@
-import React, { useEffect } from "react"; // TRACKING: added useEffect
+import React, { useEffect, useRef, useState } from "react"; // TRACKING: added useEffect
 import { createRoot } from "react-dom/client";
 import { Parallax, ParallaxLayer } from "@react-spring/parallax";
 import mangrove from "./mangrove.jpg";
@@ -57,11 +57,104 @@ const PAGES = 4;
 
 function EmailSignup() {
   const mailchimpAction = import.meta.env.VITE_MAILCHIMP_ACTION_URL;
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState("idle");
+  const [message, setMessage] = useState("");
+  const requestRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      const request = requestRef.current;
+      if (request) {
+        window.clearTimeout(request.timeoutId);
+        request.script.remove();
+        delete window[request.callbackName];
+      }
+    };
+  }, []);
+
+  function handleSignup(event) {
+    event.preventDefault();
+    if (requestRef.current) return;
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setStatus("error");
+      setMessage("Enter a valid email address.");
+      return;
+    }
+
+    let signupUrl;
+    try {
+      signupUrl = new URL(mailchimpAction);
+    } catch {
+      setStatus("error");
+      setMessage("The Mailchimp signup URL is invalid.");
+      return;
+    }
+
+    if (
+      signupUrl.protocol !== "https:" ||
+      !signupUrl.hostname.endsWith(".list-manage.com") ||
+      !signupUrl.pathname.endsWith("/subscribe/post")
+    ) {
+      setStatus("error");
+      setMessage("The Mailchimp signup URL is invalid.");
+      return;
+    }
+
+    signupUrl.pathname = signupUrl.pathname.replace(/\/post$/, "/post-json");
+    signupUrl.searchParams.set("EMAIL", email.trim());
+    signupUrl.searchParams.set("c", `mailchimpCallback${Date.now()}`);
+
+    const userId = signupUrl.searchParams.get("u");
+    const audienceId = signupUrl.searchParams.get("id");
+    if (userId && audienceId) {
+      signupUrl.searchParams.set(`b_${userId}_${audienceId}`, "");
+    }
+
+    const callbackName = signupUrl.searchParams.get("c");
+    const script = document.createElement("script");
+    script.async = true;
+
+    function finish(response, errorMessage) {
+      const request = requestRef.current;
+      if (!request) return;
+
+      window.clearTimeout(request.timeoutId);
+      request.script.remove();
+      delete window[request.callbackName];
+      requestRef.current = null;
+
+      if (errorMessage) {
+        setStatus("error");
+        setMessage(errorMessage);
+      } else if (response.result === "success") {
+        setStatus("success");
+        setMessage("Welcome! Please check your email to confirm your signup if requested.");
+      } else {
+        setStatus("error");
+        setMessage(response.msg || "Mailchimp couldn't complete your signup. Please try again.");
+      }
+    }
+
+    window[callbackName] = (response) => finish(response);
+    script.onerror = () => finish(null, "Couldn't reach Mailchimp. Please try again.");
+
+    const timeoutId = window.setTimeout(
+      () => finish(null, "Mailchimp didn't respond. Please try again."),
+      15000
+    );
+    requestRef.current = { callbackName, script, timeoutId };
+    setStatus("submitting");
+    setMessage("");
+    script.src = signupUrl.toString();
+    document.body.appendChild(script);
+  }
 
   return (
     <div className="dropdown-content signup-content">
       {mailchimpAction ? (
-        <form action={mailchimpAction} method="post">
+        <form onSubmit={handleSignup} noValidate>
           <label htmlFor="signup-email">Email address:</label>
           <input
             id="signup-email"
@@ -69,12 +162,22 @@ function EmailSignup() {
             name="EMAIL"
             autoComplete="email"
             required
+            value={email}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              setStatus("idle");
+              setMessage("");
+            }}
           />
-          <p>By signing up, you agree to receive emails.</p>
-          <button type="submit" className="submit-btn">Sign up</button>
+          <button type="submit" className="submit-btn" disabled={status === "submitting"}>
+            {status === "submitting" ? "Signing up..." : "Sign up"}
+          </button>
+          {message && (
+            <p role={status === "error" ? "alert" : "status"}>{message}</p>
+          )}
         </form>
       ) : (
-        <p role="status">Email signup is not configured yet.</p>
+        <p role="status">Email signup is not working currently.</p>
       )}
     </div>
   );
