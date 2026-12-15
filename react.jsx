@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { Parallax, ParallaxLayer } from "@react-spring/parallax";
 import mangrove from "./mangrove.jpg";
 import "./style.css";
-import { BrowserRouter, Routes, Route, useNavigate, Link } from "react-router-dom";
+import { HashRouter, Routes, Route, useNavigate, Link } from "react-router-dom";
 import posthog from "posthog-js"; // TRACKING
 import { PostHogProvider, usePostHog } from "@posthog/react"; // TRACKING
 
@@ -41,6 +41,7 @@ function useTimeOnPage(salamanderId) {
 }
 
 const PAGES = 4;
+const assetPath = (path) => `${import.meta.env.BASE_URL}${path}`;
 
 function Home() {
     const navigate = useNavigate();
@@ -88,35 +89,35 @@ function Home() {
       <ParallaxLayer offset={1.3} speed={0.5} >
         <div className="salamander-link" onClick={() => openSalamander("fire", "/fire")}>
           <h3>FIRE SALAMANDER</h3>
-          <img src="/salamanders/fire_salamander.png" alt="Fire Salamander" className="fire-salamander" />
+          <img src={assetPath("salamanders/fire_salamander.png")} alt="Fire Salamander" className="fire-salamander" />
         </div>
       </ParallaxLayer>
 
       <ParallaxLayer offset={1.95} speed={0.5} >
         <div className="salamander-link" onClick={() => openSalamander("Rough-skinned", "/rough")}>
           <h4>ROUGH-SKINNED NEWT</h4>
-          <img src="/salamanders/Rough-Skinned-Newt.png" alt="Rough Skinned Newt" className="rough-skinned-newt" />
+          <img src={assetPath("salamanders/Rough-Skinned-Newt.png")} alt="Rough Skinned Newt" className="rough-skinned-newt" />
         </div>
       </ParallaxLayer>
 
       <ParallaxLayer offset={2} speed={0.5} >
         <div className="salamander-link" onClick={() => openSalamander("Axolotl", "/axolotl")}>
           <h5>AXOLOTYL</h5>
-          <img src="/salamanders/axolotl.png" alt="axolotl" className="axolotl" />
+          <img src={assetPath("salamanders/axolotl.png")} alt="axolotl" className="axolotl" />
         </div>
       </ParallaxLayer>
 
       <ParallaxLayer offset={2.75} speed={0.5} >
         <div className="salamander-link" onClick={() => openSalamander("mudpuppy", "/mud")}>
           <h6>MUDPUPPY</h6>
-          <img src="/salamanders/mudpuppy.png" alt="mudpuppy" className="mudpuppy" />
+          <img src={assetPath("salamanders/mudpuppy.png")} alt="mudpuppy" className="mudpuppy" />
         </div>
       </ParallaxLayer>
 
       <ParallaxLayer offset={3} speed={0.5} >
         <div className="salamander-link" onClick={() => openSalamander("japanese-giant", "/giant")}>
           <h5>JAPANASE GIANT SALAMANDER</h5>
-          <img src="/salamanders/japanese-giant-salamander.png" alt="japanese-giant-salamander" className="japanese-giant-salamander" />
+          <img src={assetPath("salamanders/japanese-giant-salamander.png")} alt="japanese-giant-salamander" className="japanese-giant-salamander" />
         </div>
       </ParallaxLayer>
     </Parallax>
@@ -192,7 +193,7 @@ function BasicFacts() {
         Many people confuse salamanders with lizards, but despite looking similar to one another, they are actually two separate types of species. 
         The main difference between them is that <b>salamanders are amphibians</b> while lizards are reptiles. 
       </p>
-      <img src="/salamanders/Lizard-vs-Salamander.png" alt="lizard-vs-salamander photo"/>
+      <img src={assetPath("salamanders/Lizard-vs-Salamander.png")} alt="lizard-vs-salamander photo"/>
       <p>
         Because of their appearances, salamanders can be described as the amphibian equivalent of lizards. 
         To distinguish them visually, amphibians have moist and scaleless skin, 
@@ -307,7 +308,7 @@ function FireSalamanderPage() {
         that can secrete toxins from its glands. Even if only some salamanders are toxic, 
         there are other toxic salamanders as well, such as the <b><Link to="/rough">rough-skinned newt</Link></b>.
       </p>
-      <img src="/salamanders/fire-info.png" alt="fire salamander info page photo"/>
+      <img src={assetPath("salamanders/fire-info.png")} alt="fire salamander info page photo"/>
       <h8>Fire Salamander - Photo: Marek R. Swadzba/Shutterstock </h8>
       <p>
         Its appearance is most often black with 
@@ -407,7 +408,7 @@ function RoughSkinnedNewtPage() {
         Glands in the skin produce toxins that releases when disturbed by touch, or the newt getting eaten.
         Another toxic type of salamander is the <b><Link to="/fire">fire salamander</Link></b>. 
       </p>
-      <img src="/salamanders/rough-info.png" alt="rough skinned info page photo"/>
+      <img src={assetPath("salamanders/rough-info.png")} alt="rough skinned info page photo"/>
       <h8>Rough-skinned newt (Taricha granulosa) | Photo by John Clare via Flickr</h8>
       <p>
         Its appearance is usually a brown-black back, with a yellow to orange-red belly.
@@ -501,7 +502,7 @@ function AxolotlPage() {
         Aside from axolotl, two other fully aquatic salamanders are 
         the <b><Link to="/mud">mudpuppy</Link></b> and <b><Link to="/giant">Japanese giant salamander</Link></b>.
       </p>
-      <img src="/salamanders/axolotl-info.png" alt="axolotl info page photo"/>
+      <img src={assetPath("salamanders/axolotl-info.png")} alt="axolotl info page photo"/>
       <h8>Source: San Diego Zoo</h8>
       <p>
         In the past, they used to mostly occupy wetlands and lakes of Mexico.
@@ -593,7 +594,7 @@ function MudPage() {
         like the <b><Link to="/axolotl">axolotl</Link></b> and <b><Link to="/giant">Japanese giant salamander</Link></b>. 
         They are most active at night and usually stay hidden during the day.
       </p>
-      <img src="/salamanders/mud-info.png" alt="mudpuppy info page photo"/>
+      <img src={assetPath("salamanders/mud-info.png")} alt="mudpuppy info page photo"/>
       <h8>Photo by Mike Graziano</h8>
       <p>
         Same as the <b><Link to="/axolotl">axolotl</Link></b>, it also retains its bushy external gills as an adult.  
@@ -604,7 +605,7 @@ function MudPage() {
       <ul>
         <li>Found in North America, centered around the Great Lakes 
           (as shown below in the range map)</li>
-        <img src="/salamanders/mud-map.png" alt="mudpuppy range map"/>
+        <img src={assetPath("salamanders/mud-map.png")} alt="mudpuppy range map"/>
         <li></li>
         <li></li>
       </ul>
@@ -685,7 +686,7 @@ function GiantPage() {
         The <b>Japanese giant salamander</b> (Andrias japonicus) is the second largest species of salamander in the world (behind the Chinese giant salamander). 
         They typically grow more than 4 feet in length, but up to 5 feet at the maximum.
       </p>
-      <img src="/salamanders/giant-info.png" alt="japanese giant info page photo"/>
+      <img src={assetPath("salamanders/giant-info.png")} alt="japanese giant info page photo"/>
       <h8>Source: Detroit Zoo</h8>
       <p>
         They are fully aquatic (just like the <b><Link to="/axolotl">axolotl</Link></b> and <b><Link to="/mud">mudpuppy</Link></b>).
@@ -695,7 +696,7 @@ function GiantPage() {
       <ul>
         <li>There are five Japanese giant salamander at the Detroit Zoo in Royal Oak, Michigan. 
           The photo below is the exhibit for their habitat.</li>
-        <img src="/salamanders/giant-zoo.png" alt="japanese giant detroit zoo"/>
+        <img src={assetPath("salamanders/giant-zoo.png")} alt="japanese giant detroit zoo"/>
         <li></li>
         <li></li>
       </ul>
@@ -712,7 +713,7 @@ function GiantPage() {
 
 function App() {
   return (
-    <BrowserRouter>
+    <HashRouter>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/home" element={<Home />} />
@@ -723,7 +724,7 @@ function App() {
         <Route path="/mud" element={<MudPage />} />
         <Route path="/giant" element={<GiantPage />} />
       </Routes>
-    </BrowserRouter>
+    </HashRouter>
   );
 }
 // TRACKING: wrapped App in PostHogProvider
