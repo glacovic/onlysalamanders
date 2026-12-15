@@ -19,6 +19,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+        env:
+          VITE_MAILCHIMP_ACTION_URL: "https://github.us18.list-manage.com/subscribe/post?u=dfb9a2047afb6cffc7d622852&id=655548cb96&f_id=00aea9e6f0"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
